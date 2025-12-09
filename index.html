@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblio-Tech - Gestion de Bibliothèque</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .navbar-brand { font-weight: bold; font-size: 1.5rem; }
+        .badge-available { background-color: #198754; }
+        .badge-borrowed { background-color: #dc3545; }
+        .card { box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075); }
+        table tbody tr:nth-of-type(odd) { background-color: rgba(0, 0, 0, 0.02); }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#home">📚 Biblio-Tech</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="#books">Livres</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#students">Étudiants</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#loans">Emprunts</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    <div class="container mt-4">
+        <div id="messages"></div>
+
+        <!-- Page d'accueil -->
+        <div id="home" class="section">
+            <div class="jumbotron bg-light p-5 rounded mb-4">
+                <h1 class="display-4">📚 Biblio-Tech</h1>
+                <p class="lead">Système de Gestion de Bibliothèque Universitaire</p>
+                <hr class="my-4">
+                <p>Bienvenue dans l'application de gestion de bibliothèque. Gérez facilement les livres, les étudiants et les emprunts.</p>
+            </div>
+
+            <div class="row mt-5">
+                <div class="col-md-4">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <h5 class="card-title">📚 Livres</h5>
+                            <p class="card-text">Gérez le catalogue de livres</p>
+                            <a href="#books" class="btn btn-primary">Aller aux Livres</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <h5 class="card-title">👥 Étudiants</h5>
+                            <p class="card-text">Gérez les adhérents de la bibliothèque</p>
+                            <a href="#students" class="btn btn-primary">Aller aux Étudiants</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <h5 class="card-title">📖 Emprunts</h5>
+                            <p class="card-text">Suivez les emprunts et les retours</p>
+                            <a href="#loans" class="btn btn-primary">Aller aux Emprunts</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Books Section -->
+        <div id="books" class="section mt-5" style="display:none;">
+            <div class="row mb-3">
+                <div class="col">
+                    <h1>📚 Catalogue des Livres</h1>
+                </div>
+                <div class="col-md-auto">
+                    <button class="btn btn-primary" onclick="showAddBook()">+ Ajouter un Livre</button>
+                </div>
+            </div>
+
+            <div id="bookForm" class="card mb-3" style="display:none;">
+                <div class="card-body">
+                    <h5>Ajouter un Livre</h5>
+                    <input type="text" class="form-control mb-2" id="bookTitle" placeholder="Titre *">
+                    <input type="text" class="form-control mb-2" id="bookAuthor" placeholder="Auteur *">
+                    <input type="text" class="form-control mb-2" id="bookGenre" placeholder="Genre *">
+                    <input type="number" class="form-control mb-2" id="bookYear" placeholder="Année *">
+                    <button class="btn btn-success" onclick="addBook()">Ajouter</button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('bookForm').style.display='none'">Annuler</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <table class="table table-striped mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Titre</th>
+                            <th>Auteur</th>
+                            <th>Genre</th>
+                            <th>Année</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="booksTable">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Students Section -->
+        <div id="students" class="section mt-5" style="display:none;">
+            <div class="row mb-3">
+                <div class="col">
+                    <h1>👥 Gestion des Étudiants</h1>
+                </div>
+                <div class="col-md-auto">
+                    <button class="btn btn-primary" onclick="showAddStudent()">+ Ajouter un Étudiant</button>
+                </div>
+            </div>
+
+            <div id="studentForm" class="card mb-3" style="display:none;">
+                <div class="card-body">
+                    <h5>Ajouter un Étudiant</h5>
+                    <input type="text" class="form-control mb-2" id="studentName" placeholder="Nom *">
+                    <input type="email" class="form-control mb-2" id="studentEmail" placeholder="Email *">
+                    <button class="btn btn-success" onclick="addStudent()">Ajouter</button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('studentForm').style.display='none'">Annuler</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <table class="table table-striped mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Nom</th>
+                            <th>Email</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTable">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Loans Section -->
+        <div id="loans" class="section mt-5" style="display:none;">
+            <div class="row mb-3">
+                <div class="col">
+                    <h1>📖 Gestion des Emprunts</h1>
+                </div>
+                <div class="col-md-auto">
+                    <button class="btn btn-primary" onclick="showAddLoan()">+ Nouvel Emprunt</button>
+                </div>
+            </div>
+
+            <div id="loanForm" class="card mb-3" style="display:none;">
+                <div class="card-body">
+                    <h5>Enregistrer un Nouvel Emprunt</h5>
+                    <select class="form-select mb-2" id="loanStudent">
+                        <option>-- Sélectionner un étudiant --</option>
+                    </select>
+                    <select class="form-select mb-2" id="loanBook">
+                        <option>-- Sélectionner un livre disponible --</option>
+                    </select>
+                    <button class="btn btn-success" onclick="addLoan()">Enregistrer l'Emprunt</button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('loanForm').style.display='none'">Annuler</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <table class="table table-striped mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Étudiant</th>
+                            <th>Livre</th>
+                            <th>Date d'Emprunt</th>
+                            <th>Date de Retour</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="loansTable">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-3 mt-5">
+        <div class="container">
+            <p>&copy; 2025 Biblio-Tech - Gestion de Bibliothèque Universitaire</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Data storage
+        let books = JSON.parse(localStorage.getItem('books')) || [
+            {id: 1, title: 'Clean Code', author: 'Robert Martin', genre: 'Informatique', year: 2008, available: true},
+            {id: 2, title: 'Design Patterns', author: 'Gang of Four', genre: 'Informatique', year: 1994, available: true},
+            {id: 3, title: 'Le Seigneur des Anneaux', author: 'J.R.R. Tolkien', genre: 'Fantasy', year: 1954, available: true},
+        ];
+        let students = JSON.parse(localStorage.getItem('students')) || [
+            {id: 1, name: 'Alice Dupont', email: 'alice@university.fr'},
+            {id: 2, name: 'Bob Martin', email: 'bob@university.fr'},
+        ];
+        let loans = JSON.parse(localStorage.getItem('loans')) || [
+            {id: 1, studentId: 1, bookId: 1, loanDate: '2025-12-04', returnDate: null},
+        ];
+        let nextId = {books: 4, students: 3, loans: 2};
+
+        // Navigation
+        document.querySelectorAll('a[href^="#"]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+                const target = document.getElementById(this.getAttribute('href').substring(1));
+                if (target) {
+                    target.style.display = 'block';
+                    if (target.id === 'books') renderBooks();
+                    if (target.id === 'students') renderStudents();
+                    if (target.id === 'loans') renderLoans();
+                }
+            });
+        });
+
+        // Books
+        function showAddBook() {
+            document.getElementById('bookForm').style.display = document.getElementById('bookForm').style.display === 'none' ? 'block' : 'none';
+        }
+
+        function addBook() {
+            const title = document.getElementById('bookTitle').value;
+            const author = document.getElementById('bookAuthor').value;
+            const genre = document.getElementById('bookGenre').value;
+            const year = document.getElementById('bookYear').value;
+
+            if (!title || !author || !genre || !year) {
+                showMessage('Tous les champs sont obligatoires!', 'danger');
+                return;
+            }
+
+            books.push({id: nextId.books++, title, author, genre, year: parseInt(year), available: true});
+            localStorage.setItem('books', JSON.stringify(books));
+            document.getElementById('bookTitle').value = '';
+            document.getElementById('bookAuthor').value = '';
+            document.getElementById('bookGenre').value = '';
+            document.getElementById('bookYear').value = '';
+            document.getElementById('bookForm').style.display = 'none';
+            renderBooks();
+            showMessage('Livre ajouté avec succès!', 'success');
+        }
+
+        function deleteBook(id) {
+            if (loans.some(l => l.bookId === id && !l.returnDate)) {
+                showMessage('Impossible de supprimer: ce livre est emprunté!', 'danger');
+                return;
+            }
+            books = books.filter(b => b.id !== id);
+            localStorage.setItem('books', JSON.stringify(books));
+            renderBooks();
+            showMessage('Livre supprimé avec succès!', 'success');
+        }
+
+        function renderBooks() {
+            const html = books.map(b => `
+                <tr>
+                    <td><strong>${b.title}</strong></td>
+                    <td>${b.author}</td>
+                    <td>${b.genre}</td>
+                    <td>${b.year}</td>
+                    <td><span class="badge ${b.available ? 'badge-available' : 'badge-borrowed'}">
+                        ${b.available ? '✓ Disponible' : '✗ Emprunté'}
+                    </span></td>
+                    <td><button class="btn btn-sm btn-danger" onclick="deleteBook(${b.id})">Supprimer</button></td>
+                </tr>
+            `).join('');
+            document.getElementById('booksTable').innerHTML = html || '<tr><td colspan="6" class="text-center text-muted">Aucun livre</td></tr>';
+        }
+
+        // Students
+        function showAddStudent() {
+            document.getElementById('studentForm').style.display = document.getElementById('studentForm').style.display === 'none' ? 'block' : 'none';
+        }
+
+        function addStudent() {
+            const name = document.getElementById('studentName').value;
+            const email = document.getElementById('studentEmail').value;
+
+            if (!name || !email) {
+                showMessage('Tous les champs sont obligatoires!', 'danger');
+                return;
+            }
+
+            if (students.some(s => s.email === email)) {
+                showMessage('Cet email existe déjà!', 'danger');
+                return;
+            }
+
+            students.push({id: nextId.students++, name, email});
+            localStorage.setItem('students', JSON.stringify(students));
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentEmail').value = '';
+            document.getElementById('studentForm').style.display = 'none';
+            renderStudents();
+            showMessage('Étudiant ajouté avec succès!', 'success');
+        }
+
+        function renderStudents() {
+            const html = students.map(s => `
+                <tr>
+                    <td><strong>${s.name}</strong></td>
+                    <td>${s.email}</td>
+                    <td><button class="btn btn-sm btn-danger" onclick="deleteStudent(${s.id})">Supprimer</button></td>
+                </tr>
+            `).join('');
+            document.getElementById('studentsTable').innerHTML = html || '<tr><td colspan="3" class="text-center text-muted">Aucun étudiant</td></tr>';
+            
+            // Update loan form
+            const select = document.getElementById('loanStudent');
+            select.innerHTML = '<option>-- Sélectionner un étudiant --</option>' + students.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        }
+
+        function deleteStudent(id) {
+            students = students.filter(s => s.id !== id);
+            localStorage.setItem('students', JSON.stringify(students));
+            renderStudents();
+            showMessage('Étudiant supprimé avec succès!', 'success');
+        }
+
+        // Loans
+        function showAddLoan() {
+            document.getElementById('loanForm').style.display = document.getElementById('loanForm').style.display === 'none' ? 'block' : 'none';
+        }
+
+        function addLoan() {
+            const studentId = parseInt(document.getElementById('loanStudent').value);
+            const bookId = parseInt(document.getElementById('loanBook').value);
+
+            if (!studentId || !bookId) {
+                showMessage('Sélectionnez un étudiant et un livre!', 'danger');
+                return;
+            }
+
+            const book = books.find(b => b.id === bookId);
+            if (!book.available) {
+                showMessage('Ce livre n\'est pas disponible!', 'danger');
+                return;
+            }
+
+            loans.push({id: nextId.loans++, studentId, bookId, loanDate: new Date().toISOString().split('T')[0], returnDate: null});
+            book.available = false;
+            localStorage.setItem('loans', JSON.stringify(loans));
+            localStorage.setItem('books', JSON.stringify(books));
+            document.getElementById('loanForm').style.display = 'none';
+            renderLoans();
+            renderBooks();
+            showMessage('Emprunt enregistré!', 'success');
+        }
+
+        function returnBook(id) {
+            const loan = loans.find(l => l.id === id);
+            if (loan) {
+                loan.returnDate = new Date().toISOString().split('T')[0];
+                const book = books.find(b => b.id === loan.bookId);
+                if (book) book.available = true;
+                localStorage.setItem('loans', JSON.stringify(loans));
+                localStorage.setItem('books', JSON.stringify(books));
+                renderLoans();
+                renderBooks();
+                showMessage('Livre restitué avec succès!', 'success');
+            }
+        }
+
+        function renderLoans() {
+            const html = loans.map(l => {
+                const student = students.find(s => s.id === l.studentId);
+                const book = books.find(b => b.id === l.bookId);
+                const isReturned = l.returnDate !== null;
+                return `
+                <tr>
+                    <td>${student ? student.name : 'N/A'}</td>
+                    <td>${book ? book.title : 'N/A'}</td>
+                    <td>${l.loanDate}</td>
+                    <td>${l.returnDate || '-'}</td>
+                    <td><span class="badge ${isReturned ? 'bg-success' : 'bg-warning'}">
+                        ${isReturned ? '✓ Retourné' : 'En Cours'}
+                    </span></td>
+                    <td>
+                        ${!isReturned ? `<button class="btn btn-sm btn-success" onclick="returnBook(${l.id})">Restituer</button>` : '-'}
+                    </td>
+                </tr>
+            `;
+            }).join('');
+            document.getElementById('loansTable').innerHTML = html || '<tr><td colspan="6" class="text-center text-muted">Aucun emprunt</td></tr>';
+        }
+
+        // Messages
+        function showMessage(text, type) {
+            const div = document.createElement('div');
+            div.className = `alert alert-${type} alert-dismissible fade show`;
+            div.innerHTML = `${text}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+            document.getElementById('messages').appendChild(div);
+            setTimeout(() => div.remove(), 3000);
+        }
+
+        // Initial render
+        renderBooks();
+        renderStudents();
+        renderLoans();
+    </script>
+</body>
+</html>
